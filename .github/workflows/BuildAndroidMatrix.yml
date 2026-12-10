@@ -86,6 +86,8 @@ jobs:
           cp ./src2/tools/assert_control_flow.patch ./deps/ledfx/assert_control_flow.patch
           cp ./src2/tools/audio_process.patch ./deps/ledfx/audio_process.patch
           cp ./src2/tools/separate_process_android_default.patch ./deps/ledfx/separate_process_android_default.patch
+          cp ./src2/tools/qlc_widgets.patch ./deps/ledfx/qlc_widgets.patch
+          cp ./src2/tools/openrgb_zones.patch ./deps/ledfx/openrgb_zones.patch
           cd ./deps/ledfx
 
           # Check if sentry_config.py exists (patch target)
@@ -233,6 +235,19 @@ jobs:
           git apply separate_process_android_default.patch \
             || git apply --check --reverse separate_process_android_default.patch \
             || { echo "::error::separate_process_android_default.patch did not apply"; exit 1; }
+
+          # QLC+ widget list: QLC+ echoes the widget id in getWidgetType and
+          # translates the type name, so every widget was filtered out. Reads
+          # language-neutral type ids from /vc.json on QLC+ 5.
+          git apply qlc_widgets.patch \
+            || git apply --check --reverse qlc_widgets.patch \
+            || { echo "::error::qlc_widgets.patch did not apply"; exit 1; }
+
+          # OpenRGB: pixel count from the device, and one virtual per zone when
+          # create_segments (device) or openrgb_create_segments (core) is set.
+          git apply openrgb_zones.patch \
+            || git apply --check --reverse openrgb_zones.patch \
+            || { echo "::error::openrgb_zones.patch did not apply"; exit 1; }
 
 
           cd ../..
@@ -427,6 +442,8 @@ jobs:
           cp ./src2/tools/assert_control_flow.patch ./deps/ledfx/assert_control_flow.patch
           cp ./src2/tools/audio_process.patch ./deps/ledfx/audio_process.patch
           cp ./src2/tools/separate_process_android_default.patch ./deps/ledfx/separate_process_android_default.patch
+          cp ./src2/tools/qlc_widgets.patch ./deps/ledfx/qlc_widgets.patch
+          cp ./src2/tools/openrgb_zones.patch ./deps/ledfx/openrgb_zones.patch
           cd ./deps/ledfx
 
           # Check if sentry_config.py exists (patch target)
@@ -574,6 +591,19 @@ jobs:
           git apply separate_process_android_default.patch \
             || git apply --check --reverse separate_process_android_default.patch \
             || { echo "::error::separate_process_android_default.patch did not apply"; exit 1; }
+
+          # QLC+ widget list: QLC+ echoes the widget id in getWidgetType and
+          # translates the type name, so every widget was filtered out. Reads
+          # language-neutral type ids from /vc.json on QLC+ 5.
+          git apply qlc_widgets.patch \
+            || git apply --check --reverse qlc_widgets.patch \
+            || { echo "::error::qlc_widgets.patch did not apply"; exit 1; }
+
+          # OpenRGB: pixel count from the device, and one virtual per zone when
+          # create_segments (device) or openrgb_create_segments (core) is set.
+          git apply openrgb_zones.patch \
+            || git apply --check --reverse openrgb_zones.patch \
+            || { echo "::error::openrgb_zones.patch did not apply"; exit 1; }
 
 
           cd ../..

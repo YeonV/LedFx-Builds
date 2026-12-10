@@ -336,6 +336,8 @@ jobs:
           cp ./src2/tools/assert_control_flow.patch ./src/assert_control_flow.patch
           cp ./src2/tools/freq_power_on_demand.patch ./src/freq_power_on_demand.patch
           cp ./src2/tools/analysis_on_demand_desktop.patch ./src/analysis_on_demand_desktop.patch
+          cp ./src2/tools/qlc_widgets.patch ./src/qlc_widgets.patch
+          cp ./src2/tools/openrgb_zones.patch ./src/openrgb_zones.patch
           cd src
           git rev-parse HEAD >> ledfx/git_version
           # This step runs under `bash -x` rather than the default `bash -e`,
@@ -380,6 +382,13 @@ jobs:
           # Gates pitch (read only by pitchSpectrum) and volume_beat_now (sole
           # caller of melbanks.want(0), which pinned melbank 0 every frame).
           git apply analysis_on_demand_desktop.patch || { echo "::error::analysis_on_demand_desktop.patch did not apply"; exit 1; }
+          # QLC+ widget list: QLC+ echoes the widget id in getWidgetType and
+          # translates the type name, so every widget was filtered out. Reads
+          # language-neutral type ids from /vc.json on QLC+ 5.
+          git apply qlc_widgets.patch || { echo "::error::qlc_widgets.patch did not apply"; exit 1; }
+          # OpenRGB: pixel count from the device, and one virtual per zone when
+          # create_segments (device) or openrgb_create_segments (core) is set.
+          git apply openrgb_zones.patch || { echo "::error::openrgb_zones.patch did not apply"; exit 1; }
           cd ..
 
       - name: Get latest frontend
