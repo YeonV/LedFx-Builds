@@ -344,12 +344,21 @@ jobs:
           # so a failing command does NOT abort the step and the trailing `cd`
           # decides the exit code. Patch failures must therefore be checked
           # explicitly, or they pass silently and the binary ships unpatched.
-          git apply sentry.patch || { echo "::error::sentry.patch did not apply"; exit 1; }
-          git apply stems.patch || { echo "::error::stems.patch did not apply"; exit 1; }
-          git apply nowplaying.patch || { echo "::error::nowplaying.patch did not apply"; exit 1; }
+          # --check --reverse: a patch whose change is already upstream counts as applied.
+          git apply sentry.patch \
+            || git apply --check --reverse sentry.patch \
+            || { echo "::error::sentry.patch did not apply"; exit 1; }
+          git apply stems.patch \
+            || git apply --check --reverse stems.patch \
+            || { echo "::error::stems.patch did not apply"; exit 1; }
+          git apply nowplaying.patch \
+            || git apply --check --reverse nowplaying.patch \
+            || { echo "::error::nowplaying.patch did not apply"; exit 1; }
           # song_info websocket messages (song detector, Android addon) feed Now
           # Playing as one more source instead of bypassing it.
-          git apply song_info_now_playing.patch || { echo "::error::song_info_now_playing.patch did not apply"; exit 1; }
+          git apply song_info_now_playing.patch \
+            || git apply --check --reverse song_info_now_playing.patch \
+            || { echo "::error::song_info_now_playing.patch did not apply"; exit 1; }
           # Despite living in the Android chain, this one is not Android-specific
           # at all - it contains zero platform checks. It skips the visualisation
           # pixel pipeline and melbank graph events when no client has the graph
@@ -357,38 +366,58 @@ jobs:
           # competing for the GIL against audio analysis and rendering for no
           # benefit. Applies last here because its core.py/melbank.py context
           # sits below stems' insertions.
-          git apply event_listener_gating.patch || { echo "::error::event_listener_gating.patch did not apply"; exit 1; }
+          git apply event_listener_gating.patch \
+            || git apply --check --reverse event_listener_gating.patch \
+            || { echo "::error::event_listener_gating.patch did not apply"; exit 1; }
           # transmission_mode is re-read every frame, so it never needed a core
           # restart - it just predates the no-restart list.
-          git apply transmission_mode_no_restart.patch || { echo "::error::transmission_mode_no_restart.patch did not apply"; exit 1; }
+          git apply transmission_mode_no_restart.patch \
+            || git apply --check --reverse transmission_mode_no_restart.patch \
+            || { echo "::error::transmission_mode_no_restart.patch did not apply"; exit 1; }
           # Migrates existing users off base64, and carries the
           # CONFIG_MICRO_VERSION bump to 7 its own gate depends on.
           # configuration_version is a separate line from PROJECT_VERSION.
-          git apply transmission_mode_migration.patch || { echo "::error::transmission_mode_migration.patch did not apply"; exit 1; }
+          git apply transmission_mode_migration.patch \
+            || git apply --check --reverse transmission_mode_migration.patch \
+            || { echo "::error::transmission_mode_migration.patch did not apply"; exit 1; }
           # Binary pixel frames, binary_rgb as default. Needs a frontend that
           # can decode it - see the "Get latest frontend" step below.
-          git apply binary_transmission.patch || { echo "::error::binary_transmission.patch did not apply"; exit 1; }
+          git apply binary_transmission.patch \
+            || git apply --check --reverse binary_transmission.patch \
+            || { echo "::error::binary_transmission.patch did not apply"; exit 1; }
           # Only computes melbanks something reads. DESKTOP VARIANT - stems.patch
           # above rewrites the accessor to _melbank_source, so the android
           # variant does not apply here (and is rejected if wired by mistake).
-          git apply melbank_on_demand_desktop.patch || { echo "::error::melbank_on_demand_desktop.patch did not apply"; exit 1; }
+          git apply melbank_on_demand_desktop.patch \
+            || git apply --check --reverse melbank_on_demand_desktop.patch \
+            || { echo "::error::melbank_on_demand_desktop.patch did not apply"; exit 1; }
           # Version/validation checks written as bare asserts. Harmless here
           # (PyInstaller does not use -OO) but fatal on Android, where -OO
           # strips them and every config migration silently became a no-op.
-          git apply assert_control_flow.patch || { echo "::error::assert_control_flow.patch did not apply"; exit 1; }
+          git apply assert_control_flow.patch \
+            || git apply --check --reverse assert_control_flow.patch \
+            || { echo "::error::assert_control_flow.patch did not apply"; exit 1; }
           # freq_power ran as a standing per-frame subscriber; now demand-driven
           # via get_freq_power. Same patch for both chains.
-          git apply freq_power_on_demand.patch || { echo "::error::freq_power_on_demand.patch did not apply"; exit 1; }
+          git apply freq_power_on_demand.patch \
+            || git apply --check --reverse freq_power_on_demand.patch \
+            || { echo "::error::freq_power_on_demand.patch did not apply"; exit 1; }
           # Gates pitch (read only by pitchSpectrum) and volume_beat_now (sole
           # caller of melbanks.want(0), which pinned melbank 0 every frame).
-          git apply analysis_on_demand_desktop.patch || { echo "::error::analysis_on_demand_desktop.patch did not apply"; exit 1; }
+          git apply analysis_on_demand_desktop.patch \
+            || git apply --check --reverse analysis_on_demand_desktop.patch \
+            || { echo "::error::analysis_on_demand_desktop.patch did not apply"; exit 1; }
           # QLC+ widget list: QLC+ echoes the widget id in getWidgetType and
           # translates the type name, so every widget was filtered out. Reads
           # language-neutral type ids from /vc.json on QLC+ 5.
-          git apply qlc_widgets.patch || { echo "::error::qlc_widgets.patch did not apply"; exit 1; }
+          git apply qlc_widgets.patch \
+            || git apply --check --reverse qlc_widgets.patch \
+            || { echo "::error::qlc_widgets.patch did not apply"; exit 1; }
           # OpenRGB: pixel count from the device, and one virtual per zone when
           # create_segments (device) or openrgb_create_segments (core) is set.
-          git apply openrgb_zones.patch || { echo "::error::openrgb_zones.patch did not apply"; exit 1; }
+          git apply openrgb_zones.patch \
+            || git apply --check --reverse openrgb_zones.patch \
+            || { echo "::error::openrgb_zones.patch did not apply"; exit 1; }
           cd ..
 
       - name: Get latest frontend
