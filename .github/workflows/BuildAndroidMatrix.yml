@@ -321,6 +321,16 @@ jobs:
           python3 -m pip install --upgrade pip
           python3 -m pip install --upgrade git+https://github.com/kivy/buildozer
 
+      # buildozer installs the newest build-tools from `sdkmanager --list`, release
+      # candidates included; 38.0.0rc1 ships without aidl. Pin the stable version
+      # that built run #159.
+      - name: Pin Android build-tools
+        run: |
+          BZ_ANDROID=$(python3 -c "import buildozer.targets.android as m; print(m.__file__)")
+          sed -i 's/latest_v_build_tools = sorted(available_v_build_tools)\[-1\]/latest_v_build_tools = parse("37.0.0")/' "$BZ_ANDROID"
+          grep -q 'latest_v_build_tools = parse("37.0.0")' "$BZ_ANDROID" \
+            || { echo "::error::build-tools pin did not apply to $BZ_ANDROID"; exit 1; }
+
       - name: Clean previous Buildozer artifacts
         run: buildozer distclean || echo "distclean failed or nothing to clean, continuing..."
         continue-on-error: true
@@ -675,6 +685,16 @@ jobs:
             libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
           python3 -m pip install --upgrade pip
           python3 -m pip install --upgrade git+https://github.com/kivy/buildozer
+
+      # buildozer installs the newest build-tools from `sdkmanager --list`, release
+      # candidates included; 38.0.0rc1 ships without aidl. Pin the stable version
+      # that built run #159.
+      - name: Pin Android build-tools
+        run: |
+          BZ_ANDROID=$(python3 -c "import buildozer.targets.android as m; print(m.__file__)")
+          sed -i 's/latest_v_build_tools = sorted(available_v_build_tools)\[-1\]/latest_v_build_tools = parse("37.0.0")/' "$BZ_ANDROID"
+          grep -q 'latest_v_build_tools = parse("37.0.0")' "$BZ_ANDROID" \
+            || { echo "::error::build-tools pin did not apply to $BZ_ANDROID"; exit 1; }
 
       - name: Clean previous Buildozer artifacts
         run: buildozer distclean || echo "distclean failed or nothing to clean, continuing..."
