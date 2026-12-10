@@ -1,5 +1,5 @@
 diff --git a/ledfx/api/schema.py b/ledfx/api/schema.py
-index 29779a7..090e0b1 100644
+index 29779a79..090e0b1a 100644
 --- a/ledfx/api/schema.py
 +++ b/ledfx/api/schema.py
 @@ -27,7 +27,8 @@ LEGACY_CORE_ORDER = (
@@ -13,7 +13,7 @@ index 29779a7..090e0b1 100644
      "startup_scene_id", "startup_playlist_id", "lifx_broadcast_address",
      "lifx_discovery_timeout", "instance_id", "sendspin_servers",
 diff --git a/ledfx/api/utils.py b/ledfx/api/utils.py
-index 855d999..7ef007c 100644
+index 855d9995..7ef007c1 100644
 --- a/ledfx/api/utils.py
 +++ b/ledfx/api/utils.py
 @@ -32,6 +32,7 @@ PERMITTED_KEYS = {
@@ -25,7 +25,7 @@ index 855d999..7ef007c 100644
          "visualisation_maxlen",
          "transmission_mode",
 diff --git a/ledfx/configuration/models.py b/ledfx/configuration/models.py
-index c4ce5ca..7492845 100644
+index c4ce5ca7..7492845b 100644
 --- a/ledfx/configuration/models.py
 +++ b/ledfx/configuration/models.py
 @@ -604,6 +604,7 @@ class LedFxConfig(LedFxModel):
@@ -37,10 +37,10 @@ index c4ce5ca..7492845 100644
      wled_preferences: WledPreferences = Field(
          WledPreferences(), json_schema_extra=_legacy_type("dict", {})
 diff --git a/ledfx/devices/openrgb.py b/ledfx/devices/openrgb.py
-index 2e57afb..7689ab5 100644
+index 2e57afb4..99d42e78 100644
 --- a/ledfx/devices/openrgb.py
 +++ b/ledfx/devices/openrgb.py
-@@ -1,9 +1,11 @@
+@@ -1,10 +1,14 @@
 +import asyncio
  import logging
  import socket
@@ -48,11 +48,14 @@ index 2e57afb..7689ab5 100644
  import numpy as np
  from ledfx_senders.encoders import encode_openrgb
  from openrgb import OpenRGBClient
++from openrgb.orgb import Device
 +from openrgb.utils import ControllerParsingError, SDKVersionError
  from pydantic import Field
++from typing_extensions import override
  
  from ledfx.configuration.fields import X_REQUIRED
-@@ -40,6 +42,9 @@ class OpenRGB(NetworkedDevice):
+ from ledfx.configuration.plugin import TypedConfig
+@@ -40,6 +44,9 @@ class OpenRGB(NetworkedDevice):
              le=65535,
              json_schema_extra={X_REQUIRED: True},
          )
@@ -62,7 +65,7 @@ index 2e57afb..7689ab5 100644
  
      config = TypedConfig(Config)
  
-@@ -63,6 +68,53 @@ class OpenRGB(NetworkedDevice):
+@@ -63,6 +70,55 @@ class OpenRGB(NetworkedDevice):
          self.ip_address = self.config.ip_address
          self.port = self.config.port
          self.openrgb_device_id = self.config.openrgb_id
@@ -78,11 +81,12 @@ index 2e57afb..7689ab5 100644
 +            client.disconnect()
 +
 +    @staticmethod
-+    def _zone_layout(device) -> list[tuple[str, int, int]]:
++    def _zone_layout(device: Device) -> list[tuple[str, int, int]]:
 +        """(name, start, length) of each zone; a zone starts at its first LED's id."""
 +        return [(z.name, z.leds[0].id, len(z.leds)) for z in device.zones if z.leds]
 +
-+    async def async_initialize(self):
++    @override
++    async def async_initialize(self) -> None:
 +        await super().async_initialize()
 +        try:
 +            led_count, self._zones = await asyncio.to_thread(self._read_layout)
@@ -103,7 +107,8 @@ index 2e57afb..7689ab5 100644
 +        if led_count > 0:
 +            self._set_config_values(pixel_count=led_count)
 +
-+    async def add_postamble(self):
++    @override
++    async def add_postamble(self) -> None:
 +        if not (
 +            self.config.create_segments or self._ledfx.config.openrgb_create_segments
 +        ):
