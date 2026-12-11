@@ -1071,14 +1071,21 @@ jobs:
       - name: Copy Loopback Driver and Audio Manager for macOS ARM64
         if: ${{ env.IS_OSX_ARM64 == 'true' && env.BUILD_OSX_ARM64 == 'true' }}
         run: |
+          set -e
           mkdir -p ./frontend/extraResources
-          cp -r ./src2/tools/mac/loopback/driver/build/Release/LedFx.driver ./frontend/extraResources/
+          DRIVER=./src2/tools/mac/loopback/driver/LedFx.driver
+          if [ ! -d "$DRIVER" ]; then
+            echo "::warning::$DRIVER not found, falling back to build/Release"
+            DRIVER=./src2/tools/mac/loopback/driver/build/Release/LedFx.driver
+          fi
+          cp -r "$DRIVER" ./frontend/extraResources/
           cp ./src2/tools/mac/loopback/manager/audio_manager ./frontend/extraResources/
           ls -la ./frontend/extraResources
 
       - name: Sign Loopback Driver and Audio Manager for macOS ARM64
         if: ${{ env.IS_OSX_ARM64 == 'true' && env.BUILD_OSX_ARM64 == 'true' }}
         run: |
+          set -e
           echo "Signing LedFx.driver and audio_manager..."
           
           # Sign all binaries in the driver bundle
